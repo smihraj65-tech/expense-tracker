@@ -2,7 +2,10 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const sequelize = require('./utils/database');
+const User = require('./models/User');
+const Expense = require('./models/Expense');
 const userRoutes = require('./routes/userRoutes');
+const expenseRoutes = require('./routes/expenseRoutes');
 
 const app = express();
 
@@ -10,7 +13,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+User.hasMany(Expense, { foreignKey: 'userId' });
+Expense.belongsTo(User, { foreignKey: 'userId' });
+
 app.use('/user', userRoutes);
+app.use('/expense', expenseRoutes);
 
 sequelize
   .sync()

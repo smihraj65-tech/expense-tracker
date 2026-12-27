@@ -1,5 +1,12 @@
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'secretkey';
+
+function generateAccessToken(id, name) {
+  return jwt.sign({ userId: id, name }, JWT_SECRET);
+}
 
 exports.signup = async (req, res) => {
   try {
@@ -38,7 +45,10 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'User not authorized' });
     }
 
-    res.status(200).json({ message: 'User login successful' });
+    res.status(200).json({
+      message: 'User login successful',
+      token: generateAccessToken(user.id, user.name),
+    });
   } catch (err) {
     res.status(500).json({ message: 'Something went wrong', error: err.message });
   }

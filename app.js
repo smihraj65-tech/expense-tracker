@@ -6,6 +6,7 @@ const User = require('./models/User');
 const Expense = require('./models/Expense');
 const userRoutes = require('./routes/userRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
+const premiumRoutes = require('./routes/premiumRoutes');
 
 const app = express();
 
@@ -18,6 +19,7 @@ Expense.belongsTo(User, { foreignKey: 'userId' });
 
 app.use('/user', userRoutes);
 app.use('/expense', expenseRoutes);
+app.use('/premium', premiumRoutes);
 
 sequelize
   .sync()

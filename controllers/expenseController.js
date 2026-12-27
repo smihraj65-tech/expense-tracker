@@ -11,6 +11,8 @@ exports.addExpense = async (req, res) => {
       description,
       category,
     });
+    const totalExpense = Number(req.user.totalExpenses || 0) + Number(expenseamount);
+    await req.user.update({ totalExpenses: totalExpense });
     res.status(201).json({ expense, success: true });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

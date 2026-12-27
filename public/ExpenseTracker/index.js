@@ -1,5 +1,34 @@
 const expenseForm = document.getElementById('expenseForm');
 const listOfExpenses = document.getElementById('listOfExpenses');
+const premiumMessage = document.getElementById('premiumMessage');
+const leaderboardDiv = document.getElementById('leaderboard');
+
+function parseJwt(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch {
+    return {};
+  }
+}
+
+function showPremiumUserMessage() {
+  premiumMessage.innerHTML = '<h3>You are a premium user now</h3>';
+  const btn = document.createElement('button');
+  btn.textContent = 'Show Leaderboard';
+  btn.onclick = async () => {
+    const res = await axios.get('http://localhost:3000/premium/showleaderboard', getAuthHeaders());
+    leaderboardDiv.innerHTML = '<h3>Leader Board</h3><ul></ul>';
+    const ul = leaderboardDiv.querySelector('ul');
+    res.data.forEach((u) => {
+      const li = document.createElement('li');
+      li.textContent = `Name - ${u.name} Total Expense - ${u.totalExpenses || 0}`;
+      ul.appendChild(li);
+    });
+  };
+  premiumMessage.appendChild(btn);
+}
 
 function getAuthHeaders() {
   const token = localStorage.getItem('token');
@@ -27,6 +56,11 @@ function addExpenseToUI(expense) {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
+  const token = localStorage.getItem('token');
+  const decoded = parseJwt(token);
+  if (decoded.ispremiumuser) {
+    showPremiumUserMessage();
+  }
   try {
     const res = await axios.get('http://localhost:3000/expense/getexpenses', getAuthHeaders());
     (res.data.expenses || []).forEach(addExpenseToUI);

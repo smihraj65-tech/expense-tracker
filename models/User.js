@@ -21,6 +21,14 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  ispremiumuser: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+  totalExpenses: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
 });
 
 module.exports = User;

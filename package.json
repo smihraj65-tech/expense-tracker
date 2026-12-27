@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
+    "aws-sdk": "^2.1500.0",
     "bcrypt": "^5.1.1",
     "compression": "^1.7.4",
     "cors": "^2.8.5",

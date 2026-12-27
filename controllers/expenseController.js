@@ -93,3 +93,19 @@ exports.aiCategorize = async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 };
+
+exports.downloadExpenses = async (req, res) => {
+  try {
+    if (!req.user.ispremiumuser) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    const expenses = await req.user.getExpenses();
+    const stringifiedExpenses = JSON.stringify(expenses);
+    const filename = `Expense${req.user.id}/${new Date().toISOString()}.txt`;
+    const S3services = require('../services/S3services');
+    const fileUrl = await S3services.uploadToS3(stringifiedExpenses, filename);
+    res.status(200).json({ fileUrl, success: true });
+  } catch (err) {
+    res.status(500).json({ fileUrl: '', success: false, error: err.message });
+  }
+};

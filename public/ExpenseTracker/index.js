@@ -14,6 +14,23 @@ function parseJwt(token) {
 }
 
 function showPremiumUserMessage() {
+  const downloadBtn = document.getElementById('downloadexpense');
+  if (downloadBtn) {
+    downloadBtn.disabled = false;
+    downloadBtn.onclick = async () => {
+      try {
+        const res = await axios.get('http://localhost:3000/expense/download', getAuthHeaders());
+        if (res.status === 200 && res.data.fileUrl) {
+          const a = document.createElement('a');
+          a.href = res.data.fileUrl;
+          a.download = 'myexpense.csv';
+          a.click();
+        }
+      } catch (err) {
+        alert(err.response?.data?.message || 'Could not download report');
+      }
+    };
+  }
   premiumMessage.innerHTML = '<h3>You are a premium user now</h3>';
   const btn = document.createElement('button');
   btn.textContent = 'Show Leaderboard';

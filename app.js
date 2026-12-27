@@ -10,6 +10,7 @@ const sequelize = require('./utils/database');
 const User = require('./models/User');
 const Expense = require('./models/Expense');
 const Order = require('./models/Order');
+const ForgotPasswordRequests = require('./models/ForgotPasswordRequests');
 const userRoutes = require('./routes/userRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const purchaseRoutes = require('./routes/purchaseRoutes');
@@ -34,6 +35,8 @@ User.hasMany(Expense, { foreignKey: 'userId' });
 Expense.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(Order, { foreignKey: 'userId' });
 Order.belongsTo(User, { foreignKey: 'userId' });
+User.hasMany(ForgotPasswordRequests, { foreignKey: 'userId' });
+ForgotPasswordRequests.belongsTo(User, { foreignKey: 'userId' });
 
 app.use('/user', userRoutes);
 app.use('/expense', expenseRoutes);

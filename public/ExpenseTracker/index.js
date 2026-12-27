@@ -112,6 +112,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (decoded.ispremiumuser) {
     showPremiumUserMessage();
   }
+  const rowsSelect = document.getElementById('rowsPerPage');
+  if (rowsSelect) {
+    rowsSelect.value = localStorage.getItem('expensesPerPage') || '10';
+    rowsSelect.addEventListener('change', () => {
+      localStorage.setItem('expensesPerPage', rowsSelect.value);
+      getExpenses(1);
+    });
+  }
   getExpenses(1);
 });
 

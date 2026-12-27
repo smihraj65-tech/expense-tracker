@@ -57,3 +57,21 @@ exports.deleteExpense = async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 };
+
+exports.aiCategorize = async (req, res) => {
+  try {
+    const { description } = req.body;
+    if (!description) {
+      return res.status(400).json({ success: false, message: 'Description is required' });
+    }
+    const { GoogleGenAI } = require('@google/genai');
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: `Suggest a single short expense category (e.g., Food, Travel, Fuel, Shopping, Bills, Entertainment) for: "${description}". Reply with only the category name.`,
+    });
+    res.status(200).json({ success: true, category: response.text.trim() });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};

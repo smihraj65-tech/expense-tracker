@@ -25,8 +25,26 @@ exports.addExpense = async (req, res) => {
 
 exports.getExpenses = async (req, res) => {
   try {
-    const expenses = await Expense.findAll({ where: { userId: req.user.id } });
-    res.status(200).json({ expenses, success: true });
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+    const offset = (page - 1) * limit;
+
+    const { count, rows: expenses } = await Expense.findAndCountAll({
+      where: { userId: req.user.id },
+      offset,
+      limit,
+    });
+
+    res.status(200).json({
+      expenses,
+      currentPage: page,
+      hasNextPage: limit * page < count,
+      nextPage: page + 1,
+      hasPreviousPage: page > 1,
+      previousPage: page - 1,
+      lastPage: Math.ceil(count / limit),
+      success: true,
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

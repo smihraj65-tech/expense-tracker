@@ -72,18 +72,47 @@ function addExpenseToUI(expense) {
   listOfExpenses.appendChild(li);
 }
 
+async function getExpenses(page = 1) {
+  try {
+    const limit = localStorage.getItem('expensesPerPage') || 10;
+    const res = await axios.get(`http://localhost:3000/expense/getexpenses?page=${page}&limit=${limit}`, getAuthHeaders());
+    listOfExpenses.innerHTML = '';
+    (res.data.expenses || []).forEach(addExpenseToUI);
+    showPagination(res.data);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function showPagination({ currentPage, hasNextPage, nextPage, hasPreviousPage, previousPage }) {
+  const pagination = document.getElementById('pagination');
+  if (!pagination) return;
+  pagination.innerHTML = '';
+  if (hasPreviousPage) {
+    const btnPrev = document.createElement('button');
+    btnPrev.textContent = previousPage;
+    btnPrev.onclick = () => getExpenses(previousPage);
+    pagination.appendChild(btnPrev);
+  }
+  const btnCurr = document.createElement('button');
+  btnCurr.textContent = currentPage;
+  btnCurr.disabled = true;
+  pagination.appendChild(btnCurr);
+  if (hasNextPage) {
+    const btnNext = document.createElement('button');
+    btnNext.textContent = nextPage;
+    btnNext.onclick = () => getExpenses(nextPage);
+    pagination.appendChild(btnNext);
+  }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   const token = localStorage.getItem('token');
   const decoded = parseJwt(token);
   if (decoded.ispremiumuser) {
     showPremiumUserMessage();
   }
-  try {
-    const res = await axios.get('http://localhost:3000/expense/getexpenses', getAuthHeaders());
-    (res.data.expenses || []).forEach(addExpenseToUI);
-  } catch (err) {
-    console.error(err);
-  }
+  getExpenses(1);
 });
 
 expenseForm.addEventListener('submit', async (e) => {

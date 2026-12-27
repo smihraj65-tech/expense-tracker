@@ -31,15 +31,18 @@ exports.getExpenses = async (req, res) => {
 exports.deleteExpense = async (req, res) => {
   try {
     const { expenseid } = req.params;
-    const noOfRows = await Expense.destroy({
+    const expense = await Expense.findOne({
       where: { id: expenseid, userId: req.user.id },
     });
-    if (noOfRows === 0) {
+    if (!expense) {
       return res.status(404).json({
         success: false,
         message: 'Expense does not belong to the user',
       });
     }
+    const updatedTotal = Math.max(0, Number(req.user.totalExpenses || 0) - Number(expense.expenseamount));
+    await expense.destroy();
+    await req.user.update({ totalExpenses: updatedTotal });
     res.status(200).json({ success: true, message: 'Deleted Successfully' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
